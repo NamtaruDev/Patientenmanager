@@ -1,0 +1,137 @@
+import java.util.Scanner;
+ 
+// Oberklasse Patient
+class Patient {
+    protected String vorname;
+    protected String nachname;
+    protected String geschlecht;
+    protected int alter;
+    protected boolean istVegetarisch;
+ 
+    public Patient(String vorname, String nachname, String geschlecht, int alter, boolean istVegetarisch) {
+        this.vorname = vorname;
+        this.nachname = nachname;
+        this.geschlecht = geschlecht;
+        this.alter = alter;
+        this.istVegetarisch = istVegetarisch;
+    }
+ 
+    public void anzeigen() {
+        System.out.println("Name: " + vorname + " " + nachname + ", Geschlecht: " + geschlecht +
+                ", Alter: " + alter + ", Vegetarier: " + istVegetarisch);
+    }
+}
+ 
+// Unterklasse Intensivpatient
+class Intensivpatient extends Patient {
+    private int dringlichkeit; // 1 = hoch, 2 = mittel, 3 = niedrig
+ 
+    public Intensivpatient(String vorname, String nachname, String geschlecht, int alter, boolean istVegetarisch, int dringlichkeit) {
+        super(vorname, nachname, geschlecht, alter, istVegetarisch);
+        this.dringlichkeit = dringlichkeit;
+    }
+ 
+    public void setDringlichkeit(int neueDringlichkeit) {
+        this.dringlichkeit = neueDringlichkeit;
+    }
+ 
+    @Override
+    public void anzeigen() {
+        super.anzeigen();
+        System.out.println("Typ: Intensivpatient, Dringlichkeit: " + dringlichkeit);
+    }
+}
+ 
+// Unterklasse Stationaerpatient
+class Stationaerpatient extends Patient {
+    public Stationaerpatient(String vorname, String nachname, String geschlecht, int alter, boolean istVegetarisch) {
+        super(vorname, nachname, geschlecht, alter, istVegetarisch);
+    }
+ 
+    @Override
+    public void anzeigen() {
+        super.anzeigen();
+        System.out.println("Typ: Stationaerpatient");
+    }
+}
+ 
+// Hauptklasse
+public class PatientenManager {
+    private static Patient[] patienten = new Patient[100];
+    private static int anzahl = 0;
+    private static Scanner scanner = new Scanner(System.in);
+ 
+    public static void main(String[] args) {
+        boolean laufend = true;
+        while (laufend) {
+            System.out.println("\n1. Patient hinzufügen\n2. Alle Patienten anzeigen\n3. Dringlichkeit anpassen\n4. Beenden");
+            int auswahl = scanner.nextInt();
+            scanner.nextLine(); // Buffer leeren
+ 
+            switch (auswahl) {
+                case 1 -> patientHinzufuegen();
+                case 2 -> patientenAnzeigen();
+                case 3 -> dringlichkeitAnpassen();
+                case 4 -> laufend = false;
+                default -> System.out.println("Ungültige Eingabe");
+            }
+        }
+    }
+ 
+    private static void patientHinzufuegen() {
+        System.out.print("Vorname: ");
+        String vorname = scanner.nextLine();
+        System.out.print("Nachname: ");
+        String nachname = scanner.nextLine();
+        System.out.print("Geschlecht: ");
+        String geschlecht = scanner.nextLine();
+        System.out.print("Alter: ");
+        int alter = scanner.nextInt();
+        System.out.print("Ist Vegetarier? (true/false): ");
+        boolean istVegetarisch = scanner.nextBoolean();
+        scanner.nextLine(); // Buffer leeren
+ 
+        System.out.print("Typ (1 = Intensiv, 2 = Stationaer): ");
+        int typ = scanner.nextInt();
+        scanner.nextLine();
+ 
+        if (typ == 1) {
+            System.out.print("Dringlichkeit (1=hoch, 2=mittel, 3=niedrig): ");
+            int dringlichkeit = scanner.nextInt();
+            patienten[anzahl++] = new Intensivpatient(vorname, nachname, geschlecht, alter, istVegetarisch, dringlichkeit);
+        } else {
+            patienten[anzahl++] = new Stationaerpatient(vorname, nachname, geschlecht, alter, istVegetarisch);
+        }
+ 
+        System.out.println("Patient hinzugefügt.");
+    }
+ 
+    private static void patientenAnzeigen() {
+        for (int i = 0; i < anzahl; i++) {
+            System.out.println("Patient #" + (i + 1) + ":");
+            patienten[i].anzeigen();
+            System.out.println("----------------------");
+        }
+    }
+ 
+    private static void dringlichkeitAnpassen() {
+        System.out.print("Patientennummer (1 bis " + anzahl + "): ");
+        int nummer = scanner.nextInt();
+        scanner.nextLine();
+ 
+        if (nummer < 1 || nummer > anzahl) {
+            System.out.println("Ungültige Nummer.");
+            return;
+        }
+ 
+        Patient p = patienten[nummer - 1];
+        if (p instanceof Intensivpatient) {
+            System.out.print("Neue Dringlichkeit (1=hoch, 2=mittel, 3=niedrig): ");
+            int neueDringlichkeit = scanner.nextInt();
+            ((Intensivpatient) p).setDringlichkeit(neueDringlichkeit);
+            System.out.println("Dringlichkeit aktualisiert.");
+        } else {
+            System.out.println("Kein Intensivpatient.");
+        }
+    }
+}
